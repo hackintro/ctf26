@@ -128,8 +128,8 @@ export default function AttackDefenseCTFGraph({ onDataUpdate }: AttackDefenseCTF
   const [teams, setTeams] = useState<TeamData | null>(null);
   const [stats, setStats] = useState<StatsBlock | null>(null);
   // Cache per-window status slices (teamId → window → service map). The
-  // latest window comes pre-loaded with /status/latest.json; older windows
-  // are fetched lazily from /status/score{N+1:03d}.json the first time the
+  // latest window comes pre-loaded with data/latest.json; older windows
+  // are fetched lazily from data/score{N+1:03d}.json the first time the
   // user navigates to them and stay cached for the session.
   const [windowCache, setWindowCache] = useState<Record<number, StatusData>>({});
   const [isMobile, setIsMobile] = useState(() => window.innerWidth < 1024);
@@ -192,7 +192,7 @@ export default function AttackDefenseCTFGraph({ onDataUpdate }: AttackDefenseCTF
   }, []);
 
   useEffect(() => {
-    fetch('/status/latest.json')
+    fetch(`${import.meta.env.BASE_URL}data/latest.json`)
       .then((res) => res.json())
       .then((data: ScorePayload) => {
         setTeams(data.teams);
@@ -206,13 +206,13 @@ export default function AttackDefenseCTFGraph({ onDataUpdate }: AttackDefenseCTF
   }, [onDataUpdate]);
 
   // Lazy-load older windows on demand. The latest window is seeded by the
-  // initial fetch above; everything else comes from /status/score{N+1:03d}.json
+  // initial fetch above; everything else comes from data/score{N+1:03d}.json
   // and is cached for the rest of the session.
   useEffect(() => {
     if (activeTimeWindow == null) return;
     if (windowCache[activeTimeWindow]) return;
     let cancelled = false;
-    fetch(`/status/${scoreFileName(activeTimeWindow)}`)
+    fetch(`${import.meta.env.BASE_URL}data/${scoreFileName(activeTimeWindow)}`)
       .then((res) => res.json())
       .then((data: ScorePayload) => {
         if (cancelled) return;

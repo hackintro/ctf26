@@ -9,9 +9,9 @@
  * a fully replaced service earns 0. The product is rounded to an integer so
  * cumulative totals stay integral.
  *
- * The backend exposes the data through two endpoints:
- *   /status/latest.json          — the most recent window + global stats block
- *   /status/score{N+1:03d}.json  — a specific window (URL counts from 1)
+ * The data is served as static JSON snapshots under the site's `data/` dir:
+ *   data/latest.json          — the most recent window + global stats block
+ *   data/score{N+1:03d}.json  — a specific window (file counts from 1)
  *
  * Both payloads share the same shape (see `ScorePayload`):
  *   • `status` is keyed by team → window → service, but only contains a
@@ -44,7 +44,7 @@ export type StatusData = Record<string, TimeWindowStatus>;
 export type TeamData = Record<string, string>;
 
 /**
- * The `stats` block in every /status/*.json payload. `aggregate` is a
+ * The `stats` block in every data/*.json payload. `aggregate` is a
  * sparse-looking map (`window` is stringified) but in practice every team
  * has an entry for every window from 0 up to `stats.window`.
  */
@@ -82,9 +82,9 @@ export interface TeamSeries {
 }
 
 /**
- * Build the URL path for a specific window. The backend names files with a
- * 1-based, 3-digit index, so window 0 → `score001.json`, window 48 →
- * `score049.json`. Caller is expected to prefix `/status/`.
+ * Build the file name for a specific window. Files use a 1-based, 3-digit
+ * index, so window 0 → `score001.json`, window 48 → `score049.json`. Caller
+ * is expected to prefix `${import.meta.env.BASE_URL}data/`.
  */
 export function scoreFileName(window: number): string {
   return `score${String(window + 1).padStart(3, '0')}.json`;
@@ -208,8 +208,8 @@ export interface TeamWindowStats {
  * times it was hit, and how all of that decomposes into points. Powers the
  * outer service-status ring + hover tooltip in the live graph.
  *
- * Works on a single-window `StatusData` slice (as returned by both
- * /status/latest.json and /status/score{XYZ}.json).
+ * Works on a single-window `StatusData` slice (as carried by both
+ * data/latest.json and data/score{XYZ}.json).
  */
 export function computeWindowStats(
   status: StatusData,

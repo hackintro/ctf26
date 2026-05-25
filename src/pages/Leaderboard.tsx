@@ -53,7 +53,7 @@ export default function Leaderboard({ onDataUpdate }: LeaderboardProps) {
   const [chartView, setChartView] = useState<SeriesMode>('cumulative');
 
   useEffect(() => {
-    fetch('/status/latest.json')
+    fetch(`${import.meta.env.BASE_URL}data/latest.json`)
       .then((response) => response.json())
       .then((data: ScorePayload) => {
         setTeams(data.teams);

@@ -36,7 +36,11 @@ Start the development server:
 bun run dev
 ```
 
-The application will be available at `http://localhost:5173`
+The application will be available at `http://localhost:5173/ctf26/` (the app is
+served under the `/ctf26/` base path to match its GitHub Pages URL).
+
+Score data is read directly from the static JSON snapshots in `public/data/`
+(`latest.json` plus one `score{NNN}.json` per window) — there is no backend.
 
 ## Production
 
@@ -45,6 +49,16 @@ Build for production:
 ```bash
 bun run build
 ```
+
+This emits `dist/`, including a `404.html` SPA fallback so deep links keep
+working on GitHub Pages.
+
+## Deployment
+
+The site is published to GitHub Pages at
+[https://hackintro.github.io/ctf26/](https://hackintro.github.io/ctf26/) by the
+`.github/workflows/publish.yml` workflow on every push to `main`. Enable it once
+under the repo's **Settings → Pages** by setting the source to **GitHub Actions**.
 
 Format code:
 

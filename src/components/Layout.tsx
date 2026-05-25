@@ -118,7 +118,7 @@ const OSFPToggle = ({ size = 16 }: { size?: number }) => {
           </DialogHeader>
           <div className="overflow-hidden rounded-lg">
             <iframe
-              src="/basket/index.html"
+              src={`${import.meta.env.BASE_URL}basket/index.html`}
               className="w-full border-0"
               style={{ aspectRatio: '400 / 625' }}
               title="Basketball Game"
