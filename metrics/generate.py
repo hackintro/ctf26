@@ -5,6 +5,7 @@ Metrics produced:
   1. exploits_per_service_timeseries.csv  - successful captures per service, per 15-min window
   1b. exploits_per_service_cumulative.csv - running total of the same (nicer for "over the event")
   2. time_to_first_exploit.csv            - time from service introduction to first successful exploit
+  2b. time_to_second_exploit.csv          - time from the 1st team's exploit to the 2nd team's exploit
   3. exploit_spread_between_teams.csv     - gap between consecutive teams getting their first exploit
 
 Duration/minute columns are written as Google-Sheets formulas (cells starting with '=')
@@ -100,6 +101,35 @@ with open(os.path.join(OUT_DIR, "time_to_first_exploit.csv"), "w",
             f"=D{r}*{WINDOW_MIN}",              # first_exploit_minute
             f"=D{r}-B{r}",                      # windows_to_first_exploit
             f"=(D{r}-B{r})*{WINDOW_MIN}",       # minutes_to_first_exploit
+        ])
+
+# ---------------------------------------------------------------------------
+# Metric 2b: time from the FIRST team's exploit to the SECOND team's exploit, per service
+# Columns: service | first_team | first_exploit_window | second_team
+#          | second_exploit_window | windows_first_to_second | minutes_first_to_second
+# ---------------------------------------------------------------------------
+ranked = {
+    s: sorted(ft.items(), key=lambda kv: (kv[1], int(kv[0])))
+    for s, ft in first_team_window.items()
+}
+# only services that at least two teams ever exploited; sort by the first->second gap
+second_rows = [s for s in ranked if len(ranked[s]) >= 2]
+second_rows.sort(key=lambda s: (ranked[s][1][1] - ranked[s][0][1], ranked[s][0][1]))
+with open(os.path.join(OUT_DIR, "time_to_second_exploit.csv"), "w",
+          newline="", encoding="utf-8-sig") as fh:
+    wcsv = csv.writer(fh)
+    wcsv.writerow(["service", "first_team", "first_exploit_window",
+                   "second_team", "second_exploit_window",
+                   "windows_first_to_second", "minutes_first_to_second"])
+    for i, s in enumerate(second_rows):
+        r = i + 2  # spreadsheet row number (header is row 1)
+        (t1, w1), (t2, w2) = ranked[s][0], ranked[s][1]
+        wcsv.writerow([
+            s,
+            team_name(t1), w1,
+            team_name(t2), w2,
+            f"=E{r}-C{r}",                       # windows_first_to_second
+            f"=F{r}*{WINDOW_MIN}",               # minutes_first_to_second
         ])
 
 # ---------------------------------------------------------------------------
