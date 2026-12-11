@@ -200,7 +200,7 @@ const Footer = () => (
         rel="noopener"
         className="text-primary hover:underline"
       >
-        Department of Informatics & Telecommunications, NKUA
+        Department of Informatics & Telecommunications, University of Athens
       </a>
       <span>
         Made by{' '}
