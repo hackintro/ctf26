@@ -194,6 +194,14 @@ const Footer = () => (
           © 2026 CTF Visualization
         </a>
       </span>
+      <a
+        href="https://di.uoa.gr/"
+        target="_blank"
+        rel="noopener"
+        className="text-primary hover:underline"
+      >
+        Department of Informatics & Telecommunications, NKUA
+      </a>
       <span>
         Made by{' '}
         <a
